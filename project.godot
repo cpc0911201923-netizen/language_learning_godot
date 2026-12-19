@@ -1,0 +1,42 @@
+; Engine configuration file.
+; Godot 4.6
+
+config_version=5
+
+[application]
+
+config/name="日語學習 Nihongo"
+config/description="日語文法與單字學習（N5～N1），含 3D 跑酷測驗與語音朗讀"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/quit_on_go_back=false
+
+[audio]
+
+general/text_to_speech=true
+
+[autoload]
+
+Data="*res://scripts/autoload/Data.gd"
+Settings="*res://scripts/autoload/Settings.gd"
+Speech="*res://scripts/autoload/Speech.gd"
+Sfx="*res://scripts/autoload/Sfx.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
