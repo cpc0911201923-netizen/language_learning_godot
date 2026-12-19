@@ -56,6 +56,29 @@ func run() -> void:
 			_check(qz.score == 100, "%s 超時扣分" % k)
 			await _wait(4.0)
 			qz.speak()
+			# 滑動判斷
+			var Q = load("res://scripts/screens/Quiz.gd")
+			_check(Q.swipe_dir(Vector2(-150, 10), 200) == "left", "左滑")
+			_check(Q.swipe_dir(Vector2(5, -150), 200) == "up", "上滑")
+			_check(Q.swipe_dir(Vector2(150, 0), 200) == "right", "右滑")
+			_check(Q.swipe_dir(Vector2(0, 150), 200) == "down", "下滑")
+			_check(Q.swipe_dir(Vector2(20, 10), 200) == "", "點擊不算滑動")
+			_check(Q.swipe_dir(Vector2(100, 100), 200) == "", "斜滑不算")
+			# 模擬實際觸控左滑：應選第 1 個選項
+			await _wait(4.0)
+			var s0: int = qz.score
+			var ev := InputEventScreenTouch.new()
+			ev.pressed = true
+			ev.position = Vector2(400, 600)
+			Input.parse_input_event(ev)
+			await _wait(0.1)
+			var ev2 := InputEventScreenTouch.new()
+			ev2.pressed = false
+			ev2.position = Vector2(200, 605)
+			Input.parse_input_event(ev2)
+			await _wait(0.2)
+			_check(qz.busy and qz.score != s0, "觸控左滑有作答")
+			await _wait(4.0)
 	main.kind = "v"
 	main.go("result", {"win": true, "score": 120, "ok": 2, "n": 3, "total": 3, "wrong": [Data.vocab[0]]})
 	await _wait(0.2)

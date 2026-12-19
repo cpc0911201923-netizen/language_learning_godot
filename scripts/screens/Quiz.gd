@@ -23,6 +23,12 @@ var _bar: ProgressBar
 var _fb: RichTextLabel
 var _btns: Array[Button] = []
 var _flash: ColorRect
+var _touch_start := Vector2.ZERO
+var _touch_time := 0
+var _touching := false
+
+const SWIPE_MIN := 70.0       ## 最短滑動距離（畫面座標）
+const SWIPE_MAX_MS := 800     ## 超過這個時間不算滑動
 
 
 func scrollable() -> bool:
@@ -86,6 +92,10 @@ func build() -> void:
 		_btns.append(b)
 		box.add_child(b)
 	body.add_child(box)
+	if DisplayServer.is_touchscreen_available():
+		var hint := UI.label("← 滑選 1　↑ 滑選 2　→ 滑選 3　↓ 滑重聽", 18, UI.MUTED)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.add_child(hint)
 	_next()
 
 
@@ -255,6 +265,45 @@ func speak() -> void:
 			seq.append([str(k + 1), "zh_TW"])
 			seq.append([Data.speak_text(o["r"] if o["r"] != "" else o["w"]), "ja"])
 	Speech.speak_seq(seq)
+
+
+## 手機滑動：左＝1、上＝2、右＝3、下＝重聽
+## 用 _input 先攔截，滑動成立時吃掉放開事件，避免同時按到選項按鈕。
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			_touching = true
+			_touch_start = e.position
+			_touch_time = Time.get_ticks_msec()
+		elif _touching:
+			_touching = false
+			var dir := swipe_dir(e.position - _touch_start, Time.get_ticks_msec() - _touch_time)
+			if dir != "":
+				get_viewport().set_input_as_handled()
+				_on_swipe(dir)
+
+
+## 判斷滑動方向；不是滑動回傳 ""
+static func swipe_dir(d: Vector2, ms: int) -> String:
+	if ms > SWIPE_MAX_MS or d.length() < SWIPE_MIN:
+		return ""
+	if absf(d.x) > absf(d.y) * 1.2:
+		return "right" if d.x > 0 else "left"
+	if absf(d.y) > absf(d.x) * 1.2:
+		return "down" if d.y > 0 else "up"
+	return ""
+
+
+func _on_swipe(dir: String) -> void:
+	match dir:
+		"left":
+			pick(0)
+		"up":
+			pick(1)
+		"right":
+			pick(2)
+		"down":
+			speak()
 
 
 func _unhandled_input(e: InputEvent) -> void:
