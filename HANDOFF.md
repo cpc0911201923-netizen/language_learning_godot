@@ -16,6 +16,7 @@
 | `data/vocab.json` | 單字 8,209 筆：`{w 單字, r 讀音, zh, en, pos, ex 例句, exzh, exen, lv}` |
 | `data/grammar.json` | 文法 579 條：`{g 文法, m 說明, u 接續, lv, ex:[[日文, 中譯, 英譯], ...]}` |
 | `assets/fonts/` | Noto Sans JP／TC（只保留資料用到的字，約 2.4MB／檔）。資料新增字元時要重新做子集 |
+| `assets/voice/ja_N5.bin/.json` | N5 單字日文預錄語音包（648 段 ogg 串接＋索引 `{md5(朗讀文字): [位移, 長度]}`）。Speech 會優先播放，沒有才用系統 TTS。產生方式：pyopenjtalk-plus＋tohoku-f01 HTS 聲音（CC-BY 4.0，見 CREDITS.md） |
 | `assets/sfx/` | 答對、答錯音效（Python 合成，同網頁版音色） |
 | `scripts/autoload/Data.gd` | 載入資料；日文工具 `plain()` 去振假名、`kana()` 轉假名、`speak_text()` 朗讀用文字 |
 | `scripts/autoload/Settings.gd` | 設定（ConfigFile → `user://settings.cfg`）：ql、gd、gl、voice、hide；秒數常數 |
@@ -52,8 +53,11 @@ xvfb-run -a -s "-screen 0 720x1280x24" $G --path . --rendering-driver opengl3 --
 ## 待辦
 - [ ] 第二階段美術：跑酷場景與角色用 Blender 做（使用者電腦有 Blender 2.90.1，太舊，建議裝新版或在工作環境用 bpy 產生 .glb）；選單／角色插圖用 ComfyUI 畫 2D 日系風格。
 - [ ] 第三階段：付費解鎖、訂閱、廣告、去廣告。
-- [ ] 各平台實機測試語音（日文語音是否存在依裝置而定）。
+- [ ] 語音包：目前只有 N5 單字；待決定是否擴充到例句、N4～N1（建議 N4～N1 解鎖後下載到 user://voice/），以及是否換更好的語音引擎（VOICEVOX／Kokoro 需要允許 GitHub Release 或 Hugging Face 網域）。
+- [ ] App 內放 CREDITS（CC-BY 需標示）。
+- [ ] 各平台實機測試語音。
 - [ ] App 圖示、啟動畫面。
 
 ## 進度紀錄
+- 2026-12-19（二）：加入 N5 單字日文預錄語音包，Speech 優先播放；使用者 Windows 沒有日文系統語音，實測確認需要預錄。
 - 2026-12-19：第一階段完成。網頁版功能全部移植到 Godot 4.6.1；自動測試通過；截圖確認畫面。

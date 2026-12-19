@@ -8,6 +8,16 @@ var main
 func run() -> void:
 	var tree := get_tree()
 	await _wait(0.2)
+	var hit := 0
+	var n5 := Data.items("v", "N5")
+	for d in n5:
+		if Speech.has_clip(Data.speak_text(d["r"] if d["r"] != "" else d["w"])):
+			hit += 1
+	_check(hit == n5.size(), "N5 預錄音檔 %d / %d" % [hit, n5.size()])
+	Speech.speak_seq([[Data.speak_text(n5[0]["r"]), "ja"]])
+	await _wait(0.2)
+	_check(Speech._player.playing, "播放預錄音檔")
+	Speech.stop()
 	for k in ["v", "g"]:
 		main.kind = k
 		main.go("levels")

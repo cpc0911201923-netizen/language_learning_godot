@@ -68,13 +68,20 @@ func _save_setting(key: String, val) -> void:
 
 
 func _test() -> void:
-	if not Speech.available():
-		_vt.text = "此裝置不支援語音朗讀"
-		return
 	var j := Speech.voice_name("ja")
 	var c := Speech.voice_name("zh_TW")
-	_vt.text = ("日文語音：" + j if j != "" else "找不到日文語音") + "\n" + ("中文語音：" + c if c != "" else "找不到中文語音")
-	Speech.speak("こんにちは。日本語の音声テストです。", "ja")
+	var lines := []
+	lines.append("系統日文語音：" + (j if j != "" else "沒有（有預錄音檔的字仍可播放）"))
+	lines.append("系統中文語音：" + (c if c != "" else "沒有"))
+	_vt.text = "\n".join(lines)
+	# 用第一個有預錄音檔的單字測試
+	var sample := ""
+	for d in Data.items("v", "N5"):
+		var k := Data.speak_text(d["r"] if d["r"] != "" else d["w"])
+		if Speech.has_clip(k):
+			sample = k
+			break
+	Speech.speak_seq([[sample if sample != "" else "こんにちは", "ja"]])
 
 
 func _start(n: int) -> void:
